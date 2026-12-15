@@ -1,0 +1,84 @@
+name: Build Nawa for Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 360
+    env:
+      SERVO_TAG: v0.9.0
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: nawa
+
+      - name: Disk space
+        shell: pwsh
+        run: Get-PSDrive -PSProvider FileSystem | Format-Table Name, Used, Free
+
+      - name: Get Servo source
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch $env:SERVO_TAG https://github.com/servo/servo.git D:\servo
+
+      - name: Apply Nawa overlay and engine patches
+        shell: pwsh
+        working-directory: D:\servo
+        run: |
+          Copy-Item -Recurse -Force "$env:GITHUB_WORKSPACE\nawa\overlay\*" .
+          python "$env:GITHUB_WORKSPACE\nawa\patches\apply.py"
+          git status --short
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Bootstrap
+        shell: pwsh
+        working-directory: D:\servo
+        env:
+          CARGO_HOME: D:\cargo
+          RUSTUP_HOME: D:\rustup
+        run: |
+          Invoke-WebRequest https://win.rustup.rs/x86_64 -OutFile D:\rustup-init.exe
+          D:\rustup-init.exe -y --default-toolchain none --profile minimal
+          $env:PATH = "D:\cargo\bin;$env:PATH"
+          echo "D:\cargo\bin" >> $env:GITHUB_PATH
+          .\mach.bat bootstrap --force
+
+      - name: Build (release)
+        shell: pwsh
+        working-directory: D:\servo
+        env:
+          CARGO_HOME: D:\cargo
+          RUSTUP_HOME: D:\rustup
+        run: .\mach.bat build --release
+
+      - name: Package
+        shell: pwsh
+        working-directory: D:\servo
+        env:
+          CARGO_HOME: D:\cargo
+          RUSTUP_HOME: D:\rustup
+        run: |
+          .\mach.bat package --release
+          Get-ChildItem -Recurse target\release -Include *.zip,*.msi,*.exe -Depth 2 | Select-Object FullName, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nawa-windows
+          path: |
+            D:\servo\target\release\*.zip
+            D:\servo\target\release\*.msi
+          if-no-files-found: warn
+
+      - name: Upload raw build if packaging failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nawa-windows-raw
+          path: D:\servo\target\release\servoshell.exe
+          if-no-files-found: ignore
