@@ -1,0 +1,11 @@
+{
+ "dom_intersection_observer_enabled": true,
+ "dom_parallel_css_parsing_enabled": true,
+ "js_offthread_compilation_enabled": true,
+ "layout_css_container_queries_enabled": true,
+ "dom_web_animations_enabled": true,
+ "dom_fontface_enabled": true,
+ "dom_indexeddb_enabled": true,
+ "dom_visual_viewport_enabled": true,
+ "layout_threads": 2
+}
