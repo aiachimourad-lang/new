@@ -1,0 +1,11 @@
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&display=swap">
+<p style="font-family:Roboto">hello</p>
+<script>
+addEventListener('load',()=>{console.log('LOADED');
+ document.fonts.load('16px Roboto').then(r=>console.log('FLOAD ok '+r.length),e=>console.log('FLOAD err '+e));
+ let f=[...document.fonts][0]; f.loaded.then(()=>console.log('FACE loaded'),e=>console.log('FACE err '+e));
+ try{f.load().then(()=>console.log('FACE.load ok'),e=>console.log('FACE.load err '+e))}catch(e){console.log('FACE.load throw '+e)}
+ const nf=new FontFace('X','url(https://fonts.gstatic.com/s/roboto/v47/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2)');document.fonts.add(nf);nf.load().then(()=>console.log('NEW ok '+nf.status),e=>console.log('NEW err '+e));
+ setTimeout(()=>console.log('SET '+document.fonts.status),5000);
+});
+</script>

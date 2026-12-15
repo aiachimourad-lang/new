@@ -7,5 +7,6 @@
  "dom_fontface_enabled": true,
  "dom_indexeddb_enabled": true,
  "dom_visual_viewport_enabled": true,
- "layout_threads": 2
+ "layout_threads": 2,
+ "layout_css_aspect_ratio_enabled": true
 }
